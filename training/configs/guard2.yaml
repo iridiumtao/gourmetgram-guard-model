@@ -1,0 +1,38 @@
+run_name: guard2_fixture_pipeline
+train_manifest: training/manifests/guard2_train.csv
+val_manifest: training/manifests/guard2_val.csv
+epochs_smoke: 1
+epochs_full: 12
+batch_size: 4
+learning_rate: 0.0005
+weight_decay: 0.0001
+num_workers: 0
+validation_split: 0.2
+recall_floor: 0.90
+target_synthetic_ratio: 0.20
+max_synthetic_ratio: 0.25
+artifact_path: artifacts/weights/harmful_classifier.pth
+metrics_path: artifacts/weights/harmful_classifier_metrics.json
+report_path: training/reports/guard2_threshold_report.md
+device: auto
+modal_recommended: true
+harmful_natural_sources:
+  weapon_detection: 8
+  open_images_contextual: 6
+  coco_kitchen_knife: 4
+harmful_synthetic_sources:
+  fixture_composites: 5
+safe_negative_sources:
+  coco_safe: 11
+  food101_safe: 12
+validation_sources:
+  harmful_natural: 7
+  harmful_synthetic: 2
+  safe_total: 8
+template_dirs:
+  train_background: data/fixtures/templates/train/background
+  train_food: data/fixtures/templates/train/food
+  train_extras: data/fixtures/templates/train/extras
+  val_background: data/fixtures/templates/val/background
+  val_food: data/fixtures/templates/val/food
+  val_extras: data/fixtures/templates/val/extras
