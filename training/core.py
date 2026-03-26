@@ -140,8 +140,7 @@ def train(
             str(json_path),
             "--report-out",
             str(report_path),
-            # note: raw_root_overrides aren't naturally swallowed by the train scripts...
-            # we'll handle this purely by Modal filesystem mount layout if needed.
+            "--full-run",
         ]
 
         try:

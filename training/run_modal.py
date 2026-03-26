@@ -28,12 +28,8 @@ image = modal.Image.debian_slim(python_version="3.11").pip_install(
     gpu="A100",
     timeout=3600,
     mounts=[
-        # Project code (exclude data/ — too large)
-        modal.Mount.from_local_dir(
-            ".",
-            remote_path="/workspace",
-            condition=lambda p: not p.startswith("data/"),
-        ),
+        # Project code (.modalignore excludes data/)
+        modal.Mount.from_local_dir(".", remote_path="/workspace"),
         # Only the 8000 manifest-referenced images (~400MB, hard-linked staging)
         modal.Mount.from_local_dir(
             "data/modal_staging",
