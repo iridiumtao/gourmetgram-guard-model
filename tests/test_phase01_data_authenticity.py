@@ -6,10 +6,12 @@ Tests use mocking — no real data is downloaded.
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch, call
 
@@ -26,14 +28,14 @@ class TestFood101Idempotent(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             # Pre-populate raw_root with target_count fake files
-            food_class_dir = Path(tmpdir) / "apple_pie"
-            food_class_dir.mkdir()
+            food_class_dir = Path(tmpdir) / "train" / "apple_pie"
+            food_class_dir.mkdir(parents=True)
             for i in range(5):
                 (food_class_dir / f"{i:06d}.jpg").write_bytes(b"fake")
 
-            cfg = {"dataset_id": "food101", "split": "train"}
+            cfg = {"dataset_id": "food101", "splits": ["train", "validation"]}
 
-            # Mock load_dataset so it would raise if called
+            # Mock load_dataset so it would raise if called (quota already met)
             with patch("scripts.acquire.food101.load_dataset") as mock_ld:
                 count = food101.acquire(cfg, tmpdir, 5, seed=42)
                 mock_ld.assert_not_called()
@@ -44,14 +46,27 @@ class TestFood101Idempotent(unittest.TestCase):
 class TestCocoAcquireExcludesFoodCats(unittest.TestCase):
     """Test that coco_nonfood.acquire() excludes food-adjacent categories."""
 
+    def _make_fake_zip(self, image_ids: list[int]) -> bytes:
+        """Build an in-memory zip with one minimal JPEG per image ID."""
+        import io
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            for img_id in image_ids:
+                # COCO filename format: 12-digit zero-padded, inside train2017/
+                filename = f"train2017/{img_id:012d}.jpg"
+                zf.writestr(filename, b"\xff\xd8\xff\xe0fake_jpg")
+        return buf.getvalue()
+
     def test_coco_acquire_excludes_food_cats(self):
-        """Images from excluded categories must not appear in the sampled set."""
+        """Images from excluded categories must not be saved to disk."""
+        import io
         from scripts.acquire import coco_nonfood
 
         # Build mock COCO object
         mock_coco = MagicMock()
 
-        # All categories: pizza (excluded), car (allowed), dog (allowed)
+        # Categories: pizza (excluded), car (allowed), dog (allowed)
         all_cats = [
             {"id": 1, "name": "pizza"},
             {"id": 2, "name": "car"},
@@ -60,10 +75,10 @@ class TestCocoAcquireExcludesFoodCats(unittest.TestCase):
         mock_coco.getCatIds.return_value = [1, 2, 3]
         mock_coco.loadCats.return_value = all_cats
 
-        # Only return image IDs for allowed categories (pizza=1, car=2, dog=3)
+        # Image IDs: pizza images = 300, 301; car = 100, 101; dog = 200, 201
         def get_img_ids(catIds=None):
             if not catIds:
-                return [300, 301, 100, 101, 200, 201]  # all images
+                return [300, 301, 100, 101, 200, 201]
             allowed_map = {1: [300, 301], 2: [100, 101], 3: [200, 201]}
             ids = []
             for c in catIds:
@@ -71,32 +86,51 @@ class TestCocoAcquireExcludesFoodCats(unittest.TestCase):
             return ids
 
         mock_coco.getImgIds.side_effect = get_img_ids
-        mock_coco.loadImgs.side_effect = lambda img_id: [{"id": img_id, "coco_url": f"http://example.com/{img_id}.jpg"}]
+
+        # Fake zip contains all six images (including pizza ones)
+        all_ids = [300, 301, 100, 101, 200, 201]
+        fake_zip_bytes = self._make_fake_zip(all_ids)
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cfg = {
                 "annotations_url": "http://example.com/annotations.zip",
                 "annotations_subpath": "annotations/instances_train2017.json",
+                "images_zip_url": "http://images.cocodataset.org/zips/train2017.zip",
                 "exclude_cat_names": ["pizza"],
             }
 
-            with patch("scripts.acquire.coco_nonfood.COCO", return_value=mock_coco), \
-                 patch("scripts.acquire.coco_nonfood._get_or_download_annotations", return_value="/tmp/fake.json"), \
-                 patch("scripts.acquire.coco_nonfood.requests") as mock_requests:
+            with (
+                patch("scripts.acquire.coco_nonfood.COCO", return_value=mock_coco),
+                patch(
+                    "scripts.acquire.coco_nonfood._get_or_download_annotations",
+                    return_value="/tmp/fake.json",
+                ),
+                patch(
+                    "scripts.acquire.coco_nonfood._download_images_zip",
+                    return_value=io.BytesIO(fake_zip_bytes),
+                ),
+            ):
+                # _download_images_zip returns a Path in real code, but zipfile.ZipFile
+                # also accepts file-like objects — pass BytesIO to avoid disk I/O.
+                # Patch zipfile.ZipFile to use our in-memory bytes directly.
+                real_zf = zipfile.ZipFile
 
-                # Make all fetches succeed with minimal jpeg bytes
-                mock_response = MagicMock()
-                mock_response.content = b"\xff\xd8\xff\xe0fake_jpg"
-                mock_response.raise_for_status = MagicMock()
-                mock_requests.get.return_value = mock_response
+                def fake_zip_open(path_or_buf, *args, **kwargs):
+                    return real_zf(io.BytesIO(fake_zip_bytes))
 
-                coco_nonfood.acquire(cfg, tmpdir, 3, seed=42)
+                with patch(
+                    "scripts.acquire.coco_nonfood.zipfile.ZipFile",
+                    side_effect=fake_zip_open,
+                ):
+                    coco_nonfood.acquire(cfg, tmpdir, 3, seed=42)
 
-            # Verify that pizza images (300, 301) were never requested for download
-            # We can check the mock_requests.get calls since the image ids determine the URLs.
-            downloaded_urls = [call[0][0] for call in mock_requests.get.call_args_list]
-            self.assertFalse(any('300.jpg' in url or '301.jpg' in url for url in downloaded_urls),
-                             "Pizza images (300, 301) should not be downloaded")
+            # Pizza images (300, 301) must not have been written to disk
+            saved_files = list(Path(tmpdir).glob("*.jpg"))
+            saved_ids = {int(f.stem) for f in saved_files}
+            self.assertNotIn(300, saved_ids, "Pizza image 300 should not be saved")
+            self.assertNotIn(301, saved_ids, "Pizza image 301 should not be saved")
+            # At least some non-food images should have been saved
+            self.assertTrue(saved_ids, "At least one non-food image should be saved")
 
 
 class TestOpenImagesAcquireDeduplicates(unittest.TestCase):
@@ -142,9 +176,13 @@ class TestOpenImagesAcquireDeduplicates(unittest.TestCase):
                 download_urls.append(url)
                 return resp
 
-            with patch("scripts.acquire.openimages_weapons._download_csv", side_effect=lambda url, path: path), \
-                 patch("scripts.acquire.openimages_weapons.requests") as mock_req:
-
+            with (
+                patch(
+                    "scripts.acquire.openimages_weapons._download_csv",
+                    side_effect=lambda url, path: path,
+                ),
+                patch("scripts.acquire.openimages_weapons.requests") as mock_req,
+            ):
                 # Patch the file reading to use our fake CSVs
                 import csv
                 import io
@@ -153,14 +191,20 @@ class TestOpenImagesAcquireDeduplicates(unittest.TestCase):
                     return {"/m/04ctx", "/m/050k8"}
 
                 def fake_load_image_urls(images_csv_path):
-                    return {"img001": "http://example.com/img001.jpg", "img002": "http://example.com/img002.jpg"}
+                    return {
+                        "img001": "http://example.com/img001.jpg",
+                        "img002": "http://example.com/img002.jpg",
+                    }
 
                 def fake_sample_image_ids(bbox_csv_path, label_codes, target, seed):
                     # img001 appears twice in bbox but dedup happens here
                     seen = {}
                     rows = [
                         ("img001", "Knife"),
-                        ("img001", "Handgun"),  # duplicate - same image, different weapon class
+                        (
+                            "img001",
+                            "Handgun",
+                        ),  # duplicate - same image, different weapon class
                         ("img002", "Knife"),
                     ]
                     for img_id, label in rows:
@@ -170,15 +214,29 @@ class TestOpenImagesAcquireDeduplicates(unittest.TestCase):
 
                 mock_req.get.side_effect = mock_get
 
-                with patch("scripts.acquire.openimages_weapons._load_label_codes", side_effect=fake_load_label_codes), \
-                     patch("scripts.acquire.openimages_weapons._load_image_urls", side_effect=fake_load_image_urls), \
-                     patch("scripts.acquire.openimages_weapons._sample_image_ids", side_effect=fake_sample_image_ids):
-
+                with (
+                    patch(
+                        "scripts.acquire.openimages_weapons._load_label_codes",
+                        side_effect=fake_load_label_codes,
+                    ),
+                    patch(
+                        "scripts.acquire.openimages_weapons._load_image_urls",
+                        side_effect=fake_load_image_urls,
+                    ),
+                    patch(
+                        "scripts.acquire.openimages_weapons._sample_image_ids",
+                        side_effect=fake_sample_image_ids,
+                    ),
+                ):
                     openimages_weapons.acquire(cfg, str(raw_root), 2, seed=42)
 
             # img001 URL should appear exactly once in download calls
             img001_downloads = [u for u in download_urls if "img001" in u]
-            self.assertEqual(len(img001_downloads), 1, f"img001 downloaded {len(img001_downloads)} times, expected 1")
+            self.assertEqual(
+                len(img001_downloads),
+                1,
+                f"img001 downloaded {len(img001_downloads)} times, expected 1",
+            )
 
 
 class TestVerifyFailsOnEmptyRawRoot(unittest.TestCase):
@@ -201,11 +259,18 @@ class TestVerifyFailsOnEmptyRawRoot(unittest.TestCase):
             )
 
             result = subprocess.run(
-                ["python", "scripts/phase1_verify_data_authenticity.py", "--config", str(config_path)],
+                [
+                    "python",
+                    "scripts/phase1_verify_data_authenticity.py",
+                    "--config",
+                    str(config_path),
+                ],
                 capture_output=True,
                 cwd=str(Path(__file__).parent.parent),
             )
-            self.assertNotEqual(result.returncode, 0, "verify should exit non-zero when quota not met")
+            self.assertNotEqual(
+                result.returncode, 0, "verify should exit non-zero when quota not met"
+            )
 
 
 class TestVerifyPassesWhenQuotasMet(unittest.TestCase):
@@ -233,11 +298,20 @@ class TestVerifyPassesWhenQuotasMet(unittest.TestCase):
             )
 
             result = subprocess.run(
-                ["python", "scripts/phase1_verify_data_authenticity.py", "--config", str(config_path)],
+                [
+                    "python",
+                    "scripts/phase1_verify_data_authenticity.py",
+                    "--config",
+                    str(config_path),
+                ],
                 capture_output=True,
                 cwd=str(Path(__file__).parent.parent),
             )
-            self.assertEqual(result.returncode, 0, f"verify should exit 0 when quota met:\n{result.stdout.decode()}")
+            self.assertEqual(
+                result.returncode,
+                0,
+                f"verify should exit 0 when quota met:\n{result.stdout.decode()}",
+            )
 
 
 if __name__ == "__main__":
