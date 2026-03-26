@@ -11,6 +11,11 @@ import argparse
 import os
 from pathlib import Path
 
+try:
+    from datasets import load_dataset  # noqa: F401  (imported for patchability in tests)
+except ImportError:
+    load_dataset = None  # type: ignore[assignment]
+
 
 def _count_existing(raw_root: str | Path) -> int:
     """Count JPEG/PNG images already present under raw_root (recursive)."""
@@ -44,14 +49,16 @@ def acquire(config: dict, raw_root: str, target_count: int, seed: int = 20260326
         print(f"[food101] Already have {existing} images (target={target_count}). Skipping download.")
         return existing
 
-    from datasets import load_dataset  # deferred import so module is importable without HF installed
-
     dataset_id = config.get("dataset_id", "food101")
     split = config.get("split", "train")
 
     print(f"[food101] Streaming {dataset_id}/{split} — need {target_count - existing} more images.")
 
-    ds = load_dataset(dataset_id, split=split, streaming=True, trust_remote_code=False)
+    _ld = load_dataset
+    if _ld is None:
+        raise ImportError("HuggingFace 'datasets' package is required. Install with: uv sync")
+
+    ds = _ld(dataset_id, split=split, streaming=True, trust_remote_code=False)
 
     saved = existing
     for item in ds:

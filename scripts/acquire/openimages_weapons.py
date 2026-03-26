@@ -22,6 +22,10 @@ import random
 from pathlib import Path
 from typing import Optional
 
+try:
+    import requests  # noqa: F401  (module-level import for test patchability)
+except ImportError:
+    requests = None  # type: ignore[assignment]
 
 _OI_BASE = "https://storage.googleapis.com/openimages/v6"
 _OI_CLASS_DESCRIPTIONS_URL = f"{_OI_BASE}/oidv6-class-descriptions.csv"
@@ -47,7 +51,6 @@ def _download_csv(url: str, cache_path: Path) -> Path:
     """Download a CSV to cache_path if not already present."""
     if cache_path.exists():
         return cache_path
-    import requests
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     print(f"[openimages] Downloading {url} -> {cache_path} ...")
@@ -124,7 +127,6 @@ def acquire(config: dict, raw_root: str, target_count: int, seed: int = 20260326
         print(f"[openimages] Already have {existing} images (target={target_count}). Skipping download.")
         return existing
 
-    import requests
 
     class_names: list[str] = config.get("classes", ["Knife", "Handgun", "Shotgun"])
     cache = _cache_dir(raw_root)

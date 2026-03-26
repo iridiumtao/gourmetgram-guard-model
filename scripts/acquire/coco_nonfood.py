@@ -17,6 +17,16 @@ import zipfile
 from pathlib import Path
 from typing import Optional
 
+try:
+    import requests  # noqa: F401  (module-level import for test patchability)
+except ImportError:
+    requests = None  # type: ignore[assignment]
+
+try:
+    from pycocotools.coco import COCO  # noqa: F401  (module-level import for test patchability)
+except ImportError:
+    COCO = None  # type: ignore[assignment]
+
 
 def _count_existing(raw_root: str | Path) -> int:
     root = Path(raw_root)
@@ -80,9 +90,6 @@ def acquire(config: dict, raw_root: str, target_count: int, seed: int = 20260326
     if existing >= target_count:
         print(f"[coco_nonfood] Already have {existing} images (target={target_count}). Skipping download.")
         return existing
-
-    import requests
-    from pycocotools.coco import COCO
 
     annotations_url = config["annotations_url"]
     annotations_subpath = config["annotations_subpath"]
