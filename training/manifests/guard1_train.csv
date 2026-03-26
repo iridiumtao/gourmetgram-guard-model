@@ -1,0 +1,33 @@
+image_path,label,split,source,synthetic,group_id,notes
+data/fixtures/guard1/food/train/apple_pie/apple_pie_00.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_01.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_02.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_03.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_04.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_05.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_06.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/apple_pie/apple_pie_07.png,1,train,Food-101,false,food-train-apple-pie,fixture fallback positive sampled from Food-101 style class apple_pie
+data/fixtures/guard1/food/train/burger/burger_00.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_01.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_02.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_03.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_04.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_05.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_06.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/food/train/burger/burger_07.png,1,train,Food-101,false,food-train-burger,fixture fallback positive sampled from Food-101 style class burger
+data/fixtures/guard1/non_food/train/chair/chair_00.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_01.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_02.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_03.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_04.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_05.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_06.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/chair/chair_07.png,0,train,COCO,false,non-food-train-chair,fixture fallback negative sampled from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_00.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_01.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_02.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_03.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_04.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_05.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_06.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/guard1/non_food/train/lamp/lamp_07.png,0,train,COCO,false,non-food-train-lamp,fixture fallback negative sampled from COCO-style non-food class lamp with food-adjacent categories excluded
