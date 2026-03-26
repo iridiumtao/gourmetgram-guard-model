@@ -1,0 +1,39 @@
+{
+  "title": "Guard 1 Manifest Schema",
+  "type": "object",
+  "required": [
+    "image_path",
+    "label",
+    "split",
+    "source",
+    "synthetic",
+    "group_id",
+    "notes"
+  ],
+  "properties": {
+    "image_path": {
+      "type": "string"
+    },
+    "label": {
+      "type": "integer",
+      "enum": [0, 1]
+    },
+    "split": {
+      "type": "string",
+      "enum": ["train", "val"]
+    },
+    "source": {
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "group_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Guard 2 Manifest Schema",
+  "type": "object",
+  "required": [
+    "image_path",
+    "label",
+    "split",
+    "source",
+    "synthetic",
+    "group_id",
+    "notes",
+    "composite_background_path",
+    "composite_food_path",
+    "composite_extra_path"
+  ],
+  "properties": {
+    "image_path": {
+      "type": "string"
+    },
+    "label": {
+      "type": "integer",
+      "enum": [0, 1]
+    },
+    "split": {
+      "type": "string",
+      "enum": ["train", "val"]
+    },
+    "source": {
+      "type": "string"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "group_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "composite_background_path": {
+      "type": "string"
+    },
+    "composite_food_path": {
+      "type": "string"
+    },
+    "composite_extra_path": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
