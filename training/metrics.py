@@ -30,6 +30,27 @@ def _binary_metrics(preds: np.ndarray, labels: np.ndarray) -> dict[str, float]:
     }
 
 
+def binary_metrics_from_preds(preds: Iterable[int], labels: Iterable[int]) -> dict[str, float]:
+    """Return confusion counts plus scalar metrics for binary predictions."""
+    preds_array = np.asarray(list(preds), dtype=int)
+    labels_array = np.asarray(list(labels), dtype=int)
+    return _binary_metrics(preds_array, labels_array)
+
+
+def binary_metrics_from_probs(
+    probs: Iterable[float],
+    labels: Iterable[int],
+    threshold: float,
+) -> dict[str, float]:
+    """Apply a threshold to probabilities and compute binary classification metrics."""
+    probs_array = np.asarray(list(probs), dtype=float)
+    labels_array = np.asarray(list(labels), dtype=int)
+    preds = (probs_array >= threshold).astype(int)
+    metrics = _binary_metrics(preds, labels_array)
+    metrics["threshold"] = float(threshold)
+    return metrics
+
+
 def sweep_f1_thresholds(
     probs: Iterable[float],
     labels: Iterable[int],
