@@ -1,0 +1,55 @@
+{
+  "food_boundary_guard": {
+    "accuracy": 1.0,
+    "confusion_matrix": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 4,
+      "tp": 4
+    },
+    "device": "cpu",
+    "f1": 1.0,
+    "guard_name": "food_boundary_guard",
+    "manifest_path": "training/manifests/food_boundary_guard_val.csv",
+    "metrics_path": "artifacts/weights/food_boundary_guard_metrics.json",
+    "negative_rows": 4,
+    "positive_rows": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "rows": 8,
+    "run_mode": "full",
+    "threshold": 0.30000001192092896,
+    "weights_path": "artifacts/weights/food_boundary_guard.pth"
+  },
+  "harmful_content_guard": {
+    "accuracy": 0.5294117647058824,
+    "confusion_matrix": {
+      "fn": 0,
+      "fp": 8,
+      "tn": 0,
+      "tp": 9
+    },
+    "device": "cpu",
+    "f1": 0.6923076923076924,
+    "guard_name": "harmful_content_guard",
+    "held_out_confusion_matrix": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "tp": 9
+    },
+    "held_out_harmful_recall": 1.0,
+    "held_out_harmful_rows": 9,
+    "manifest_path": "training/manifests/harmful_content_guard_val.csv",
+    "metrics_path": "artifacts/weights/harmful_content_guard_metrics.json",
+    "negative_rows": 8,
+    "positive_rows": 9,
+    "precision": 0.5294117647058824,
+    "recall": 1.0,
+    "recall_floor": 0.9,
+    "rows": 17,
+    "run_mode": "full",
+    "threshold": 0.44999999999999996,
+    "weights_path": "artifacts/weights/harmful_content_guard.pth"
+  }
+}

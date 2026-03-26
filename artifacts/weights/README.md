@@ -10,6 +10,7 @@ Deployment-ready guard checkpoints in this repo are saved as descriptive `state_
 - `harmful_content_guard.pth`: harmful-content guard weights
 - `harmful_content_guard_metrics.json`: machine-readable threshold and validation metrics beside the weights
 - `harmful_content_guard_threshold_report.md`: Markdown report summarizing the recall-floor threshold selection and provenance
+- `phase1_guard_evaluation.json`: combined validation metrics, accuracy, and confusion matrices for both Phase 1 guards
 
 ## Data provenance
 
@@ -39,3 +40,9 @@ model.eval()
 - Local MPS route: unavailable on this machine during Phase 1 execution
 - Modal route: available as the documented fallback, but not used in this environment
 - Full run executed here: `python train_food_boundary_guard.py --config training/configs/food_boundary_guard.yaml --device cpu --full-run --output artifacts/weights/food_boundary_guard.pth --metrics-out artifacts/weights/food_boundary_guard_metrics.json --report-out training/reports/food_boundary_guard_threshold_report.md`
+
+## Evaluation command
+
+- Run `python evaluate_phase1_guards.py` to recompute the full Phase 1 validation evidence for both guards.
+- The command writes `artifacts/weights/phase1_guard_evaluation.json` and `training/reports/phase1_guard_evaluation.md`.
+- Use these artifacts when you need more than threshold-only reports: they include accuracy, precision, recall, F1, confusion matrices, and harmful held-out recall.

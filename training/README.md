@@ -35,3 +35,10 @@ python -c "from training.preprocess import INFERENCE_TRANSFORM; from training.mo
 
 - Local Apple Silicon path: run the guard training entrypoint with `--device mps`
 - Modal fallback path: run the same entrypoint through `modal run ... --device cuda` and copy artifacts back into `artifacts/weights/`
+
+## Evaluation Evidence
+
+- `python evaluate_phase1_guards.py` reruns both trained checkpoints on their validation manifests and writes a combined report.
+- Output JSON: `artifacts/weights/phase1_guard_evaluation.json`
+- Output Markdown: `training/reports/phase1_guard_evaluation.md`
+- This is the repo's current source of truth for professor-facing Phase 1 metrics such as accuracy, precision, recall, F1, confusion matrix counts, and harmful held-out recall.
