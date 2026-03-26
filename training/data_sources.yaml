@@ -4,10 +4,10 @@ sources:
   food101:
     type: huggingface
     dataset_id: "food101"
-    split: "train"
-    label_filter: null          # all classes are food
+    splits: [train, validation]  # download both splits (~75,750 train + ~25,250 val = ~101K total)
+    label_filter: null           # all classes are food
     raw_root: "data/raw/food101"
-    target_count: 2000
+    target_count: null           # null = download all images without cap
     license_name: "MIT"
     license_spdx: "MIT"
     source_url: "https://huggingface.co/datasets/food101"
