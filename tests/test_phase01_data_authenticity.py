@@ -60,9 +60,11 @@ class TestCocoAcquireExcludesFoodCats(unittest.TestCase):
         mock_coco.getCatIds.return_value = [1, 2, 3]
         mock_coco.loadCats.return_value = all_cats
 
-        # Only return image IDs for allowed categories (car=2, dog=3)
-        def get_img_ids(catIds):
-            allowed_map = {2: [100, 101], 3: [200, 201]}
+        # Only return image IDs for allowed categories (pizza=1, car=2, dog=3)
+        def get_img_ids(catIds=None):
+            if not catIds:
+                return [300, 301, 100, 101, 200, 201]  # all images
+            allowed_map = {1: [300, 301], 2: [100, 101], 3: [200, 201]}
             ids = []
             for c in catIds:
                 ids.extend(allowed_map.get(c, []))
@@ -90,11 +92,11 @@ class TestCocoAcquireExcludesFoodCats(unittest.TestCase):
 
                 coco_nonfood.acquire(cfg, tmpdir, 3, seed=42)
 
-            # Verify that pizza images (category id=1) were never requested
-            # getImgIds should have been called with catIds NOT including 1
-            call_args = mock_coco.getImgIds.call_args
-            requested_cats = call_args[1].get("catIds", call_args[0][0] if call_args[0] else [])
-            self.assertNotIn(1, requested_cats, "Pizza category id=1 should be excluded")
+            # Verify that pizza images (300, 301) were never requested for download
+            # We can check the mock_requests.get calls since the image ids determine the URLs.
+            downloaded_urls = [call[0][0] for call in mock_requests.get.call_args_list]
+            self.assertFalse(any('300.jpg' in url or '301.jpg' in url for url in downloaded_urls),
+                             "Pizza images (300, 301) should not be downloaded")
 
 
 class TestOpenImagesAcquireDeduplicates(unittest.TestCase):

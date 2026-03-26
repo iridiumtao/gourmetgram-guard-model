@@ -99,19 +99,24 @@ def acquire(config: dict, raw_root: str, target_count: int, seed: int = 20260326
     print(f"[coco_nonfood] Loading COCO annotations from {json_path} ...")
     coco = COCO(json_path)
 
-    # Collect all category IDs, then exclude food-adjacent ones
+    # Collect all category IDs to exclude
     all_cats = coco.loadCats(coco.getCatIds())
     exclude_set = {name.lower() for name in exclude_cat_names}
-    allowed_cat_ids = [cat["id"] for cat in all_cats if cat["name"].lower() not in exclude_set]
+    exclude_cat_ids = [cat["id"] for cat in all_cats if cat["name"].lower() in exclude_set]
 
-    # Collect image IDs with at least one annotation in allowed categories
-    img_ids = list(set(coco.getImgIds(catIds=allowed_cat_ids)))
+    # Get all image IDs, then remove ones that contain excluded categories
+    all_img_ids = set(coco.getImgIds())
+    excluded_img_ids = set()
+    for cat_id in exclude_cat_ids:
+        excluded_img_ids.update(coco.getImgIds(catIds=[cat_id]))
+    
+    img_ids = list(all_img_ids - excluded_img_ids)
     random.seed(seed)
     random.shuffle(img_ids)
 
     # Only need target_count - existing more
     need = target_count - existing
-    selected_ids = img_ids[:need + 50]  # small overshoot for skips
+    selected_ids = img_ids[:need + 100]  # small overshoot for skips
 
     out_dir = Path(raw_root)
     out_dir.mkdir(parents=True, exist_ok=True)
