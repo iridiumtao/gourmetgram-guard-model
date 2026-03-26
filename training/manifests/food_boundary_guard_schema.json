@@ -1,5 +1,5 @@
 {
-  "title": "Guard 1 Manifest Schema",
+  "title": "Food Boundary Guard Manifest Schema",
   "type": "object",
   "required": [
     "image_path",

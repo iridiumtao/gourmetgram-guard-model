@@ -1,4 +1,4 @@
-"""Train Guard 2 (harmful vs safe) with a recall-floor threshold policy."""
+"""Train the harmful-content guard with a recall-floor threshold policy."""
 
 from __future__ import annotations
 
@@ -14,19 +14,19 @@ from torch.utils.data import DataLoader
 from training.datasets import ManifestImageDataset, summarize_split, validate_manifest
 from training.metrics import select_recall_floor_threshold
 from training.modeling import build_binary_mobilenet, freeze_batchnorm_eval
-from training.preprocess import INFERENCE_TRANSFORM, build_guard2_train_transform
+from training.preprocess import INFERENCE_TRANSFORM, build_harmful_content_train_transform
 from training.runtime import pick_device, save_state_dict, verify_cpu_checkpoint
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="training/configs/guard2.yaml")
+    parser.add_argument("--config", default="training/configs/harmful_content_guard.yaml")
     parser.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
     parser.add_argument("--smoke-run", action="store_true")
     parser.add_argument("--full-run", action="store_true")
-    parser.add_argument("--output", default="artifacts/weights/harmful_classifier.pth")
-    parser.add_argument("--metrics-out", default="artifacts/weights/harmful_classifier_metrics.json")
-    parser.add_argument("--report-out", default="training/reports/guard2_threshold_report.md")
+    parser.add_argument("--output", default="artifacts/weights/harmful_content_guard.pth")
+    parser.add_argument("--metrics-out", default="artifacts/weights/harmful_content_guard_metrics.json")
+    parser.add_argument("--report-out", default="training/reports/harmful_content_guard_threshold_report.md")
     parser.add_argument("--max-train-batches", type=int, default=None)
     parser.add_argument("--max-val-batches", type=int, default=None)
     return parser.parse_args()
@@ -43,9 +43,11 @@ def resolve_run_mode(args: argparse.Namespace) -> str:
 
 
 def build_loaders(config: dict) -> tuple[DataLoader, DataLoader, list[dict], dict]:
-    train_rows = validate_manifest(config["train_manifest"], require_guard2_fields=True)
-    val_rows = validate_manifest(config["val_manifest"], require_guard2_fields=True)
-    train_dataset = ManifestImageDataset(config["train_manifest"], transform=build_guard2_train_transform())
+    train_rows = validate_manifest(config["train_manifest"], require_harmful_content_fields=True)
+    val_rows = validate_manifest(config["val_manifest"], require_harmful_content_fields=True)
+    train_dataset = ManifestImageDataset(
+        config["train_manifest"], transform=build_harmful_content_train_transform()
+    )
     val_dataset = ManifestImageDataset(config["val_manifest"], transform=INFERENCE_TRANSFORM)
     train_loader = DataLoader(train_dataset, batch_size=int(config["batch_size"]), shuffle=True, num_workers=int(config["num_workers"]))
     val_loader = DataLoader(val_dataset, batch_size=int(config["batch_size"]), shuffle=False, num_workers=0)
@@ -97,7 +99,7 @@ def run_epoch(
 
 
 def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summaries: dict) -> None:
-    content = f"""# Guard 2 Threshold Report
+    content = f"""# Harmful Content Guard Threshold Report
 
 ## Held-out recall
 
@@ -116,7 +118,7 @@ def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summ
 
 ## Synthetic validation
 
-- synthetic validation notes: held-out synthetic rows remain isolated by split-specific group_id values and the training path uses build_guard2_train_transform() with RandomErasing(p=0.3).
+- synthetic validation notes: held-out synthetic rows remain isolated by split-specific group_id values and the training path uses build_harmful_content_train_transform() with RandomErasing(p=0.3).
 
 ## Device
 
@@ -127,9 +129,9 @@ def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summ
 
 ## Artifact paths
 
-- weights: `artifacts/weights/harmful_classifier.pth`
-- metrics: `artifacts/weights/harmful_classifier_metrics.json`
-- report: `training/reports/guard2_threshold_report.md`
+- weights: `artifacts/weights/harmful_content_guard.pth`
+- metrics: `artifacts/weights/harmful_content_guard_metrics.json`
+- report: `training/reports/harmful_content_guard_threshold_report.md`
 """
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(content)

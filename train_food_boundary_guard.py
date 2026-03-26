@@ -1,4 +1,4 @@
-"""Train Guard 1 (food vs non-food) with threshold tuning and CPU verification."""
+"""Train the food-boundary guard with threshold tuning and CPU verification."""
 
 from __future__ import annotations
 
@@ -15,19 +15,19 @@ from torch.utils.data import DataLoader
 from training.datasets import ManifestImageDataset, summarize_split, validate_manifest
 from training.metrics import sweep_f1_thresholds
 from training.modeling import build_binary_mobilenet, freeze_batchnorm_eval
-from training.preprocess import INFERENCE_TRANSFORM, build_guard1_train_transform
+from training.preprocess import INFERENCE_TRANSFORM, build_food_boundary_train_transform
 from training.runtime import pick_device, save_state_dict, verify_cpu_checkpoint
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="training/configs/guard1.yaml")
+    parser.add_argument("--config", default="training/configs/food_boundary_guard.yaml")
     parser.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
     parser.add_argument("--smoke-run", action="store_true")
     parser.add_argument("--full-run", action="store_true")
-    parser.add_argument("--output", default="artifacts/weights/food_classifier.pth")
-    parser.add_argument("--metrics-out", default="artifacts/weights/food_classifier_metrics.json")
-    parser.add_argument("--report-out", default="training/reports/guard1_threshold_report.md")
+    parser.add_argument("--output", default="artifacts/weights/food_boundary_guard.pth")
+    parser.add_argument("--metrics-out", default="artifacts/weights/food_boundary_guard_metrics.json")
+    parser.add_argument("--report-out", default="training/reports/food_boundary_guard_threshold_report.md")
     parser.add_argument("--max-train-batches", type=int, default=None)
     parser.add_argument("--max-val-batches", type=int, default=None)
     return parser.parse_args()
@@ -51,7 +51,7 @@ def build_loaders(config: dict, run_mode: str) -> tuple[DataLoader, DataLoader, 
     train_summary = summarize_split(train_rows)
     val_summary = summarize_split(val_rows)
 
-    train_dataset = ManifestImageDataset(train_path, transform=build_guard1_train_transform())
+    train_dataset = ManifestImageDataset(train_path, transform=build_food_boundary_train_transform())
     val_dataset = ManifestImageDataset(val_path, transform=INFERENCE_TRANSFORM)
 
     num_workers = config["training"]["num_workers_smoke"] if run_mode == "smoke" else config["training"]["num_workers_train"]
@@ -108,14 +108,14 @@ def run_epoch(
 
 
 def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summaries: dict, args: argparse.Namespace) -> None:
-    content = f"""# Guard 1 Threshold Report
+    content = f"""# Food Boundary Guard Threshold Report
 
 ## Run Provenance
 
 - run mode: {run_mode}
 - device: {device_name}
-- train manifest: training/manifests/guard1_train.csv
-- val manifest: training/manifests/guard1_val.csv
+- train manifest: training/manifests/food_boundary_guard_train.csv
+- val manifest: training/manifests/food_boundary_guard_val.csv
 - weights path: {args.output}
 - metrics path: {args.metrics_out}
 

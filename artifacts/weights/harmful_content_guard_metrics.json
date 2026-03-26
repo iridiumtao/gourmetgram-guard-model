@@ -4,12 +4,12 @@
   "held_out_harmful_recall": 1.0,
   "recall_floor": 0.9,
   "run_mode": "full",
-  "train_loss": 0.6931624760230383,
+  "train_loss": 0.5737001995245615,
   "train_rows": 46,
   "val_f1": 0.6923076923076924,
-  "val_loss": 0.6930910468101501,
+  "val_loss": 0.689036202430725,
   "val_precision": 0.5294117647058824,
   "val_recall": 1.0,
   "val_rows": 17,
-  "weights_path": "artifacts/weights/harmful_classifier.pth"
+  "weights_path": "artifacts/weights/harmful_content_guard.pth"
 }

@@ -1,0 +1,13 @@
+{
+  "best_threshold": 0.30000001192092896,
+  "device": "cpu",
+  "run_mode": "full",
+  "train_loss": 0.019078585493844002,
+  "train_rows": 32,
+  "val_f1": 1.0,
+  "val_loss": 0.0004307152412366122,
+  "val_precision": 1.0,
+  "val_recall": 1.0,
+  "val_rows": 8,
+  "weights_path": "artifacts/weights/food_boundary_guard.pth"
+}

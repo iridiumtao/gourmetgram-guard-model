@@ -21,7 +21,7 @@ REQUIRED_FIELDS = [
     "notes",
 ]
 
-GUARD2_OPTIONAL_FIELDS = [
+HARMFUL_CONTENT_OPTIONAL_FIELDS = [
     "composite_background_path",
     "composite_food_path",
     "composite_extra_path",
@@ -54,7 +54,7 @@ def load_manifest(manifest_path: str | Path) -> list[dict[str, Any]]:
 def validate_manifest(
     manifest_path: str | Path,
     *,
-    require_guard2_fields: bool | None = None,
+    require_harmful_content_fields: bool | None = None,
 ) -> list[dict[str, Any]]:
     rows = load_manifest(manifest_path)
     if not rows:
@@ -65,12 +65,14 @@ def validate_manifest(
     if missing:
         raise ValueError(f"Manifest {manifest_path} is missing required fields: {missing}")
 
-    if require_guard2_fields is None:
-        require_guard2_fields = any(field in header_fields for field in GUARD2_OPTIONAL_FIELDS)
-    if require_guard2_fields:
-        missing_guard2 = [field for field in GUARD2_OPTIONAL_FIELDS if field not in header_fields]
-        if missing_guard2:
-            raise ValueError(f"Manifest {manifest_path} is missing Guard 2 fields: {missing_guard2}")
+    if require_harmful_content_fields is None:
+        require_harmful_content_fields = any(field in header_fields for field in HARMFUL_CONTENT_OPTIONAL_FIELDS)
+    if require_harmful_content_fields:
+        missing_harmful_content = [field for field in HARMFUL_CONTENT_OPTIONAL_FIELDS if field not in header_fields]
+        if missing_harmful_content:
+            raise ValueError(
+                f"Manifest {manifest_path} is missing harmful-content fields: {missing_harmful_content}"
+            )
 
     synthetic_groups: dict[str, set[str]] = {}
     for row in rows:
@@ -81,7 +83,7 @@ def validate_manifest(
         if row["synthetic"]:
             synthetic_groups.setdefault(row["split"], set()).add(str(row["group_id"]))
 
-    if require_guard2_fields:
+    if require_harmful_content_fields:
         train_groups = synthetic_groups.get("train", set())
         val_groups = synthetic_groups.get("val", set())
         overlap = train_groups & val_groups

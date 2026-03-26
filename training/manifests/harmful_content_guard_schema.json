@@ -1,5 +1,5 @@
 {
-  "title": "Guard 2 Manifest Schema",
+  "title": "Harmful Content Guard Manifest Schema",
   "type": "object",
   "required": [
     "image_path",

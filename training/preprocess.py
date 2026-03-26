@@ -15,8 +15,8 @@ INFERENCE_TRANSFORM = transforms.Compose(
 )
 
 
-def build_guard1_train_transform() -> transforms.Compose:
-    """Augment Guard 1 training images while keeping ImageNet normalization."""
+def build_food_boundary_train_transform() -> transforms.Compose:
+    """Augment food-boundary training images while keeping ImageNet normalization."""
     return transforms.Compose(
         [
             transforms.RandomResizedCrop(224),
@@ -37,8 +37,8 @@ def build_guard1_train_transform() -> transforms.Compose:
     )
 
 
-def build_guard2_train_transform() -> transforms.Compose:
-    """Guard 2 uses the same augmentations with occlusion robustness."""
+def build_harmful_content_train_transform() -> transforms.Compose:
+    """Augment harmful-content training images with extra occlusion robustness."""
     return transforms.Compose(
         [
             transforms.RandomResizedCrop(224),

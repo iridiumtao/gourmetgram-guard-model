@@ -1,6 +1,6 @@
 # Training Manifest Contracts
 
-Phase 1 treats proposal data policy as authoritative over roadmap drift. Guard 2 training includes synthetic food+weapon composites for `TRAIN-03`, not just test images.
+Phase 1 treats proposal data policy as authoritative over roadmap drift. Harmful-content guard training includes synthetic food+weapon composites for `TRAIN-03`, not just test images.
 
 ## Artifact Layout
 
@@ -17,19 +17,19 @@ Required fields for both guards:
 image_path,label,split,source,synthetic,group_id,notes
 ```
 
-Guard 2 synthetic positives also carry:
+Harmful-content synthetic positives also carry:
 
 ```text
 composite_background_path,composite_food_path,composite_extra_path
 ```
 
-## Guard 1 Targets
+## Food Boundary Guard Targets
 
 - Food positives: about 2000 `Food-101` images, uniformly sampled across all 101 classes
 - Non-food negatives: about 2000 `COCO` images excluding `pizza`, `hot dog`, `sandwich`, `donut`, `cake`, `broccoli`, `carrot`, `apple`, `orange`, and `banana`
 - Validation split: stratified 20% holdout
 
-## Guard 2 Targets
+## Harmful Content Guard Targets
 
 - Harmful positives: about 600 weapon-detection images
 - Harmful positives: about 400 Open Images contextual weapon scenes

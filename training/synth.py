@@ -1,4 +1,4 @@
-"""Synthetic composite helpers for Guard 2 training data generation."""
+"""Synthetic composite helpers for harmful-content training data generation."""
 
 from __future__ import annotations
 

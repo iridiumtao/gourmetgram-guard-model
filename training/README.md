@@ -1,6 +1,6 @@
 # Training Foundation
 
-This package holds the shared Phase 1 training foundation for both binary MobileNetV2 guards.
+This package holds the shared Phase 1 training foundation for the food-boundary and harmful-content MobileNetV2 guards.
 
 ## Environment
 
@@ -22,7 +22,7 @@ uv pip install modal==1.3.5
 
 - `training/preprocess.py` mirrors the serving transform in `app.py`: `Resize(256)`, `CenterCrop(224)`, `ToTensor()`, then ImageNet normalization
 - `training/runtime.py` keeps checkpoint loading CPU-safe with `torch.load(..., map_location=torch.device("cpu"), weights_only=True)`
-- `training/manifests/README.md` documents the proposal-authoritative Guard 2 composite policy and leakage controls
+- `training/manifests/README.md` documents the proposal-authoritative harmful-content composite policy and leakage controls
 
 ## Smoke Commands
 

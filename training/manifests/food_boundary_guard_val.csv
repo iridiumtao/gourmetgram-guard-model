@@ -1,0 +1,9 @@
+image_path,label,split,source,synthetic,group_id,notes
+data/fixtures/food_boundary_guard/food/val/apple_pie/apple_pie_00.png,1,val,Food-101,false,food-val-apple-pie,fixture fallback validation positive from Food-101 style class apple_pie
+data/fixtures/food_boundary_guard/food/val/apple_pie/apple_pie_01.png,1,val,Food-101,false,food-val-apple-pie,fixture fallback validation positive from Food-101 style class apple_pie
+data/fixtures/food_boundary_guard/food/val/burger/burger_00.png,1,val,Food-101,false,food-val-burger,fixture fallback validation positive from Food-101 style class burger
+data/fixtures/food_boundary_guard/food/val/burger/burger_01.png,1,val,Food-101,false,food-val-burger,fixture fallback validation positive from Food-101 style class burger
+data/fixtures/food_boundary_guard/non_food/val/chair/chair_00.png,0,val,COCO,false,non-food-val-chair,fixture fallback validation negative from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/food_boundary_guard/non_food/val/chair/chair_01.png,0,val,COCO,false,non-food-val-chair,fixture fallback validation negative from COCO-style non-food class chair with food-adjacent categories excluded
+data/fixtures/food_boundary_guard/non_food/val/lamp/lamp_00.png,0,val,COCO,false,non-food-val-lamp,fixture fallback validation negative from COCO-style non-food class lamp with food-adjacent categories excluded
+data/fixtures/food_boundary_guard/non_food/val/lamp/lamp_01.png,0,val,COCO,false,non-food-val-lamp,fixture fallback validation negative from COCO-style non-food class lamp with food-adjacent categories excluded

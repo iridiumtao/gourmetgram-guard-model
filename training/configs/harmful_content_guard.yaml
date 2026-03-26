@@ -1,6 +1,6 @@
-run_name: guard2_fixture_pipeline
-train_manifest: training/manifests/guard2_train.csv
-val_manifest: training/manifests/guard2_val.csv
+run_name: harmful_content_guard_fixture_pipeline
+train_manifest: training/manifests/harmful_content_guard_train.csv
+val_manifest: training/manifests/harmful_content_guard_val.csv
 epochs_smoke: 1
 epochs_full: 12
 batch_size: 4
@@ -11,9 +11,9 @@ validation_split: 0.2
 recall_floor: 0.90
 target_synthetic_ratio: 0.20
 max_synthetic_ratio: 0.25
-artifact_path: artifacts/weights/harmful_classifier.pth
-metrics_path: artifacts/weights/harmful_classifier_metrics.json
-report_path: training/reports/guard2_threshold_report.md
+artifact_path: artifacts/weights/harmful_content_guard.pth
+metrics_path: artifacts/weights/harmful_content_guard_metrics.json
+report_path: training/reports/harmful_content_guard_threshold_report.md
 device: auto
 modal_recommended: true
 harmful_natural_sources:
