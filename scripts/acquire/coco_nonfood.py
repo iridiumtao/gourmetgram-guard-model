@@ -1,21 +1,20 @@
-"""Acquire non-food COCO 2017 images via pycocotools annotation index + HTTP fetch.
+"""Acquire non-food COCO 2017 images via full zip download + local filter.
 
 Entry point: acquire(config, raw_root, target_count, seed) -> int
 
-Idempotent: skips already-downloaded image IDs.
+Downloads the full COCO 2017 train images zip (~18GB) once, then extracts only
+the non-food images in-memory (no full-disk extraction needed). This is faster
+and more reliable than per-image HTTP fetching from Flickr/COCO URLs.
+
+Idempotent: skips zip re-download if cache exists; skips images already saved.
 Excludes food-adjacent COCO categories listed in config['exclude_cat_names'].
 """
 
 from __future__ import annotations
 
 import argparse
-import io
-import os
-import random
-import tempfile
 import zipfile
 from pathlib import Path
-from typing import Optional
 
 try:
     import requests  # noqa: F401  (module-level import for test patchability)
@@ -38,7 +37,9 @@ def _count_existing(raw_root: str | Path) -> int:
     return count
 
 
-def _get_or_download_annotations(raw_root: str | Path, annotations_url: str, annotations_subpath: str) -> str:
+def _get_or_download_annotations(
+    raw_root: str | Path, annotations_url: str, annotations_subpath: str
+) -> str:
     """Download COCO annotations zip (cached) and return path to extracted JSON."""
     cache_dir = Path(raw_root).parent / ".cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -61,90 +62,134 @@ def _get_or_download_annotations(raw_root: str | Path, annotations_url: str, ann
     print("[coco_nonfood] Extracting annotations ...")
     extracted_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as zf:
-        # Only extract the specific annotation file we need
         annotation_member = annotations_subpath
         zf.extract(annotation_member, path=str(cache_dir / "coco_annotations_root"))
 
-    # Move to expected location
     extracted_source = cache_dir / "coco_annotations_root" / annotations_subpath
     extracted_dir.mkdir(parents=True, exist_ok=True)
     import shutil
+
     shutil.move(str(extracted_source), str(json_path))
 
     return str(json_path)
 
 
-def acquire(config: dict, raw_root: str, target_count: int, seed: int = 20260326) -> int:
-    """Download target_count non-food COCO images, excluding food-adjacent categories.
+def _download_images_zip(cache_dir: Path, images_zip_url: str) -> Path:
+    """Download COCO images zip to cache, return path. Skips if already present."""
+    zip_path = cache_dir / "train2017.zip"
+    if zip_path.exists():
+        print(f"[coco_nonfood] Images zip already cached at {zip_path}")
+        return zip_path
+
+    import requests
+
+    print(f"[coco_nonfood] Downloading images zip from {images_zip_url} (~18GB) ...")
+    response = requests.get(images_zip_url, stream=True, timeout=3600)
+    response.raise_for_status()
+
+    downloaded = 0
+    report_interval = 1 << 30  # report every 1 GB
+    next_report = report_interval
+
+    with open(zip_path, "wb") as fh:
+        for chunk in response.iter_content(chunk_size=1 << 20):
+            fh.write(chunk)
+            downloaded += len(chunk)
+            if downloaded >= next_report:
+                print(f"[coco_nonfood] Downloaded {downloaded >> 30} GB ...")
+                next_report += report_interval
+
+    print(f"[coco_nonfood] Images zip saved to {zip_path}")
+    return zip_path
+
+
+def acquire(
+    config: dict,
+    raw_root: str,
+    target_count: int | None = None,
+    seed: int = 20260326,
+) -> int:
+    """Download non-food COCO images by filtering the full COCO 2017 train zip.
+
+    Downloads the full train2017.zip once (cached), then extracts only images
+    whose IDs are not in any excluded food-adjacent category. Reads zip members
+    in-memory — no full-disk extraction required.
 
     Args:
         config: The sources.coco_nonfood block from data_sources.yaml.
         raw_root: Destination directory for downloaded images.
-        target_count: Maximum number of images to download.
-        seed: Random seed for reproducible image selection.
+        target_count: Max images to download. None = download all non-food images.
+        seed: Unused (kept for API compatibility; zip order is deterministic).
 
     Returns:
         Actual number of image files present under raw_root after the call.
     """
     existing = _count_existing(raw_root)
-    if existing >= target_count:
-        print(f"[coco_nonfood] Already have {existing} images (target={target_count}). Skipping download.")
+    if target_count is not None and existing >= target_count:
+        print(
+            f"[coco_nonfood] Already have {existing} images (target={target_count}). Skipping download."
+        )
         return existing
 
     annotations_url = config["annotations_url"]
     annotations_subpath = config["annotations_subpath"]
+    images_zip_url = config["images_zip_url"]
     exclude_cat_names: list[str] = config.get("exclude_cat_names", [])
 
-    json_path = _get_or_download_annotations(raw_root, annotations_url, annotations_subpath)
+    json_path = _get_or_download_annotations(
+        raw_root, annotations_url, annotations_subpath
+    )
     print(f"[coco_nonfood] Loading COCO annotations from {json_path} ...")
     coco = COCO(json_path)
 
-    # Collect all category IDs to exclude
+    # Collect category IDs to exclude
     all_cats = coco.loadCats(coco.getCatIds())
     exclude_set = {name.lower() for name in exclude_cat_names}
-    exclude_cat_ids = [cat["id"] for cat in all_cats if cat["name"].lower() in exclude_set]
+    exclude_cat_ids = [
+        cat["id"] for cat in all_cats if cat["name"].lower() in exclude_set
+    ]
 
-    # Get all image IDs, then remove ones that contain excluded categories
     all_img_ids = set(coco.getImgIds())
-    excluded_img_ids = set()
+    excluded_img_ids: set[int] = set()
     for cat_id in exclude_cat_ids:
         excluded_img_ids.update(coco.getImgIds(catIds=[cat_id]))
-    
-    img_ids = list(all_img_ids - excluded_img_ids)
-    random.seed(seed)
-    random.shuffle(img_ids)
 
-    # Only need target_count - existing more
-    need = target_count - existing
-    selected_ids = img_ids[:need + 100]  # small overshoot for skips
+    non_food_ids = all_img_ids - excluded_img_ids
+    print(
+        f"[coco_nonfood] {len(non_food_ids)} non-food image IDs (excluded {len(excluded_img_ids)} food-adjacent)"
+    )
 
     out_dir = Path(raw_root)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    cache_dir = Path(raw_root).parent / ".cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    zip_path = _download_images_zip(cache_dir, images_zip_url)
+
+    print(f"[coco_nonfood] Extracting non-food images from zip ...")
     saved = existing
-    for img_id in selected_ids:
-        if saved >= target_count:
-            break
+    with zipfile.ZipFile(zip_path) as zf:
+        # Build lookup: COCO filenames are zero-padded 12-digit IDs like 000000123456.jpg
+        for member in zf.namelist():
+            stem = Path(member).stem
+            if not stem.isdigit():
+                continue
+            img_id = int(stem)
+            if img_id not in non_food_ids:
+                continue
+            if target_count is not None and saved >= target_count:
+                break
 
-        # Skip if already downloaded
-        out_path = out_dir / f"{img_id}.jpg"
-        if out_path.exists():
+            out_path = out_dir / f"{img_id}.jpg"
+            if out_path.exists():
+                saved += 1
+                continue
+
+            # Read from zip without extracting to disk — saves ~18GB temp space
+            data = zf.read(member)
+            out_path.write_bytes(data)
             saved += 1
-            continue
-
-        img_info = coco.loadImgs(img_id)[0]
-        url = img_info.get("coco_url") or img_info.get("flickr_url")
-        if not url:
-            continue
-
-        try:
-            response = requests.get(url, timeout=30)
-            response.raise_for_status()
-            with open(out_path, "wb") as fh:
-                fh.write(response.content)
-            saved += 1
-        except Exception as exc:
-            print(f"[coco_nonfood] Failed to download image {img_id}: {exc}")
 
     return _count_existing(raw_root)
 
@@ -162,8 +207,17 @@ if __name__ == "__main__":
 
     cfg = sources["coco_nonfood"]
     existing = _count_existing(cfg["raw_root"])
+    target_count = cfg.get("target_count")
+
     if args.dry_run:
-        print(f"[coco_nonfood] dry-run: {existing} present, would download {max(0, cfg['target_count'] - existing)} more")
+        if target_count is None:
+            print(
+                f"[coco_nonfood] dry-run: {existing} present, would download all non-food images (no cap)"
+            )
+        else:
+            print(
+                f"[coco_nonfood] dry-run: {existing} present, would download {max(0, target_count - existing)} more"
+            )
     else:
-        result = acquire(cfg, cfg["raw_root"], cfg["target_count"], cfg.get("seed", 20260326))
+        result = acquire(cfg, cfg["raw_root"], target_count, cfg.get("seed", 20260326))
         print(f"[coco_nonfood] Done. {result} images.")
