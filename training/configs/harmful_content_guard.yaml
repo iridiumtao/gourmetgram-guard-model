@@ -1,12 +1,12 @@
-run_name: harmful_content_guard_fixture_pipeline
+run_name: harmful_content_guard_openimages
 train_manifest: training/manifests/harmful_content_guard_train.csv
 val_manifest: training/manifests/harmful_content_guard_val.csv
 epochs_smoke: 1
-epochs_full: 12
-batch_size: 4
-learning_rate: 0.0005
+epochs_full: 15
+batch_size: 32
+learning_rate: 0.0001
 weight_decay: 0.0001
-num_workers: 0
+num_workers: 4
 validation_split: 0.2
 recall_floor: 0.90
 target_synthetic_ratio: 0.20

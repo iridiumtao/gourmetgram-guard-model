@@ -14,29 +14,32 @@ app = modal.App("gourmetgram-guard-training")
 
 OUTPUT_DIR = "/tmp/guard_weights"
 
-image = modal.Image.debian_slim(python_version="3.11").pip_install(
-    "torch>=2.4.0",
-    "torchvision>=0.19.0",
-    "Pillow",
-    "tqdm",
-    "pyyaml",
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install(
+        "torch>=2.4.0",
+        "torchvision>=0.19.0",
+        "Pillow",
+        "tqdm",
+        "pyyaml",
+    )
+    # Embed project code; exclude data/ (large) and other non-essential dirs
+    .add_local_dir(
+        ".",
+        remote_path="/workspace",
+        ignore=["data/", ".git/", "__pycache__/", ".venv/", "*.pyc"],
+    )
+    # Embed only the 8000 manifest-referenced images (~400MB, hard-linked staging)
+    .add_local_dir("data/modal_staging/data/raw", remote_path="/workspace/data/raw")
+    # Embed real weapon images for harmful content guard (~1253 images)
+    .add_local_dir(
+        "data/raw/openimages_weapons",
+        remote_path="/workspace/data/raw/openimages_weapons",
+    )
 )
 
 
-@app.function(
-    image=image,
-    gpu="A100",
-    timeout=3600,
-    mounts=[
-        # Project code (.modalignore excludes data/)
-        modal.Mount.from_local_dir(".", remote_path="/workspace"),
-        # Only the 8000 manifest-referenced images (~400MB, hard-linked staging)
-        modal.Mount.from_local_dir(
-            "data/modal_staging",
-            remote_path="/workspace/data/raw",
-        ),
-    ],
-)
+@app.function(image=image, gpu="A100", timeout=3600)
 def run_training(guard: str = "both") -> dict:
     """Train guard models on A100 using pre-staged manifest images."""
     import sys, os, pathlib as pl
@@ -51,7 +54,6 @@ def run_training(guard: str = "both") -> dict:
     print(f"[modal] Done: {result}")
 
     # Return file bytes so main() can write them locally
-    # (Modal mounts are read-only — can't write back through mount)
     out = {}
     for key, path in (result or {}).items():
         if path:

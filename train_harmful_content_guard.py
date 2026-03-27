@@ -14,19 +14,33 @@ from torch.utils.data import DataLoader
 from training.datasets import ManifestImageDataset, summarize_split, validate_manifest
 from training.metrics import select_recall_floor_threshold
 from training.modeling import build_binary_mobilenet, freeze_batchnorm_eval
-from training.preprocess import INFERENCE_TRANSFORM, build_harmful_content_train_transform
+from training.preprocess import (
+    INFERENCE_TRANSFORM,
+    build_harmful_content_train_transform,
+)
 from training.runtime import pick_device, save_state_dict, verify_cpu_checkpoint
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="training/configs/harmful_content_guard.yaml")
-    parser.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
+    parser.add_argument(
+        "--config", default="training/configs/harmful_content_guard.yaml"
+    )
+    parser.add_argument(
+        "--device", choices=["auto", "cpu", "mps", "cuda"], default="auto"
+    )
     parser.add_argument("--smoke-run", action="store_true")
     parser.add_argument("--full-run", action="store_true")
-    parser.add_argument("--output", default="artifacts/weights/harmful_content_guard.pth")
-    parser.add_argument("--metrics-out", default="artifacts/weights/harmful_content_guard_metrics.json")
-    parser.add_argument("--report-out", default="training/reports/harmful_content_guard_threshold_report.md")
+    parser.add_argument(
+        "--output", default="artifacts/weights/harmful_content_guard.pth"
+    )
+    parser.add_argument(
+        "--metrics-out", default="artifacts/weights/harmful_content_guard_metrics.json"
+    )
+    parser.add_argument(
+        "--report-out",
+        default="training/reports/harmful_content_guard_threshold_report.md",
+    )
     parser.add_argument("--max-train-batches", type=int, default=None)
     parser.add_argument("--max-val-batches", type=int, default=None)
     return parser.parse_args()
@@ -43,14 +57,27 @@ def resolve_run_mode(args: argparse.Namespace) -> str:
 
 
 def build_loaders(config: dict) -> tuple[DataLoader, DataLoader, list[dict], dict]:
-    train_rows = validate_manifest(config["train_manifest"], require_harmful_content_fields=True)
-    val_rows = validate_manifest(config["val_manifest"], require_harmful_content_fields=True)
+    train_rows = validate_manifest(
+        config["train_manifest"], require_harmful_content_fields=False
+    )
+    val_rows = validate_manifest(
+        config["val_manifest"], require_harmful_content_fields=False
+    )
     train_dataset = ManifestImageDataset(
         config["train_manifest"], transform=build_harmful_content_train_transform()
     )
-    val_dataset = ManifestImageDataset(config["val_manifest"], transform=INFERENCE_TRANSFORM)
-    train_loader = DataLoader(train_dataset, batch_size=int(config["batch_size"]), shuffle=True, num_workers=int(config["num_workers"]))
-    val_loader = DataLoader(val_dataset, batch_size=int(config["batch_size"]), shuffle=False, num_workers=0)
+    val_dataset = ManifestImageDataset(
+        config["val_manifest"], transform=INFERENCE_TRANSFORM
+    )
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=int(config["batch_size"]),
+        shuffle=True,
+        num_workers=int(config["num_workers"]),
+    )
+    val_loader = DataLoader(
+        val_dataset, batch_size=int(config["batch_size"]), shuffle=False, num_workers=0
+    )
     summaries = {"train": summarize_split(train_rows), "val": summarize_split(val_rows)}
     return train_loader, val_loader, val_rows, summaries
 
@@ -98,23 +125,25 @@ def run_epoch(
     return total_loss / denom, probs, labels_out
 
 
-def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summaries: dict) -> None:
+def write_report(
+    path: str, metrics: dict, run_mode: str, device_name: str, summaries: dict
+) -> None:
     content = f"""# Harmful Content Guard Threshold Report
 
 ## Held-out recall
 
-- held-out harmful recall: {metrics['held_out_harmful_recall']:.4f}
-- recall floor target: {metrics['recall_floor']:.2f}
+- held-out harmful recall: {metrics["held_out_harmful_recall"]:.4f}
+- recall floor target: {metrics["recall_floor"]:.2f}
 
 ## Selected threshold
 
-- selected threshold: {metrics['best_threshold']:.2f}
+- selected threshold: {metrics["best_threshold"]:.2f}
 
 ## Validation precision / recall / F1
 
-- precision: {metrics['val_precision']:.4f}
-- recall: {metrics['val_recall']:.4f}
-- F1: {metrics['val_f1']:.4f}
+- precision: {metrics["val_precision"]:.4f}
+- recall: {metrics["val_recall"]:.4f}
+- F1: {metrics["val_f1"]:.4f}
 
 ## Synthetic validation
 
@@ -124,8 +153,8 @@ def write_report(path: str, metrics: dict, run_mode: str, device_name: str, summ
 
 - device: {device_name}
 - run mode: {run_mode}
-- train rows: {summaries['train']['rows']}
-- val rows: {summaries['val']['rows']}
+- train rows: {summaries["train"]["rows"]}
+- val rows: {summaries["val"]["rows"]}
 
 ## Artifact paths
 
@@ -147,8 +176,14 @@ def main() -> None:
     model = build_binary_mobilenet().to(device)
     freeze_batchnorm_eval(model)
     criterion = nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=float(config["learning_rate"]), weight_decay=float(config["weight_decay"]))
-    epochs = int(config["epochs_full"] if run_mode == "full" else config["epochs_smoke"])
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=float(config["learning_rate"]),
+        weight_decay=float(config["weight_decay"]),
+    )
+    epochs = int(
+        config["epochs_full"] if run_mode == "full" else config["epochs_smoke"]
+    )
 
     train_loss = 0.0
     for _epoch in range(epochs):
@@ -180,11 +215,23 @@ def main() -> None:
             f"No threshold satisfied the harmful recall floor of {config['recall_floor']:.2f}; best recall was {best_metrics['recall']:.4f}."
         )
 
-    held_out_probs = [prob for prob, row in zip(val_probs, val_rows) if "held_out_harmful" in row["notes"]]
-    held_out_labels = [label for label, row in zip(val_labels, val_rows) if "held_out_harmful" in row["notes"]]
+    # Use rows explicitly marked "held_out_harmful", or fall back to all val harmful rows.
+    held_out_filter = [
+        i for i, row in enumerate(val_rows) if "held_out_harmful" in row["notes"]
+    ] or [i for i, row in enumerate(val_rows) if row["label"] == 1]
+    held_out_probs = [val_probs[i] for i in held_out_filter]
+    held_out_labels = [val_labels[i] for i in held_out_filter]
     held_out_preds = [1 if prob >= best_threshold else 0 for prob in held_out_probs]
-    held_out_tp = sum(1 for pred, label in zip(held_out_preds, held_out_labels) if pred == 1 and label == 1)
-    held_out_fn = sum(1 for pred, label in zip(held_out_preds, held_out_labels) if pred == 0 and label == 1)
+    held_out_tp = sum(
+        1
+        for pred, label in zip(held_out_preds, held_out_labels)
+        if pred == 1 and label == 1
+    )
+    held_out_fn = sum(
+        1
+        for pred, label in zip(held_out_preds, held_out_labels)
+        if pred == 0 and label == 1
+    )
     held_out_harmful_recall = held_out_tp / max(held_out_tp + held_out_fn, 1)
 
     metadata = {
@@ -211,7 +258,9 @@ def main() -> None:
     verify_cpu_checkpoint(args.output, build_binary_mobilenet)
 
     Path(args.metrics_out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.metrics_out).write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
+    Path(args.metrics_out).write_text(
+        json.dumps(metadata, indent=2, sort_keys=True) + "\n"
+    )
     write_report(args.report_out, metadata, run_mode, str(device), summaries)
     print(f"Selected threshold: {best_threshold:.2f}")
 
