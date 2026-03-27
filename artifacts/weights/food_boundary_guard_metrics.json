@@ -1,13 +1,13 @@
 {
-  "best_threshold": 0.30000001192092896,
-  "device": "cpu",
+  "best_threshold": 0.44999998807907104,
+  "device": "cuda",
   "run_mode": "full",
-  "train_loss": 0.019078585493844002,
-  "train_rows": 32,
-  "val_f1": 1.0,
-  "val_loss": 0.0004307152412366122,
-  "val_precision": 1.0,
-  "val_recall": 1.0,
-  "val_rows": 8,
-  "weights_path": "artifacts/weights/food_boundary_guard.pth"
+  "train_loss": 0.028122201842663345,
+  "train_rows": 4000,
+  "val_f1": 0.9945,
+  "val_loss": 0.02169128653407097,
+  "val_precision": 0.9945,
+  "val_recall": 0.9945,
+  "val_rows": 4000,
+  "weights_path": "/tmp/guard_weights/food_boundary_guard.pth"
 }

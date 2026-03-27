@@ -1,0 +1,40 @@
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Flask instance folder
+instance/
+
+# OS
+.DS_Store
+
+# GSD planning (internal AI assistant state)
+.planning/
+.agents/
+
+# Training data (too large; regenerated from data sources)
+data/
+
+# Local environment overrides
+.env
+compose.override.yaml
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+workspace/.ipynb_checkpoints/

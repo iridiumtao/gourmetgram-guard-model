@@ -1,8 +1,8 @@
 ---
 phase: 01
 slug: model-training
-status: complete
-nyquist_compliant: true
+status: partial
+nyquist_compliant: false
 wave_0_complete: true
 created: 2026-03-26
 ---
@@ -69,7 +69,8 @@ Existing infrastructure covers all phase requirements.
 
 ## Manual-Only Verifications
 
-All phase behaviors have automated verification.
+Automated tests currently verify only the fixture-based training path.
+Real-dataset completion cannot be auto-verified in this repo because raw datasets are missing.
 
 ---
 
@@ -97,6 +98,39 @@ All phase behaviors have automated verification.
 
 ---
 
+## Dataset Authenticity Audit (2026-03-26)
+
+### Filesystem Reality Check
+
+- `data/raw` is missing in this workspace.
+- The following expected raw dataset paths are missing: `data/raw/food101`, `data/raw/food-101`, `data/raw/coco`, `data/raw/open_images`, `data/raw/weapon_detection`.
+- All manifest paths exist, but they point to checked-in fixture images under `data/fixtures/...`.
+
+### Manifest Scale Reality Check
+
+- `training/manifests/food_boundary_guard_train.csv`: 32 rows (16 food + 16 non-food)
+- `training/manifests/food_boundary_guard_val.csv`: 8 rows (4 food + 4 non-food)
+- `training/manifests/harmful_content_guard_train.csv`: 46 rows (23 harmful + 23 safe)
+- `training/manifests/harmful_content_guard_val.csv`: 17 rows (9 harmful + 8 safe)
+
+### Requirement Compliance Impact
+
+| Requirement | Expected | Current Reality | Status |
+|------------|----------|-----------------|--------|
+| TRAIN-01 | Food-101 vs COCO/ImageNet, ~2000/class | Fixture subset only (train=32, val=8) | ❌ not met |
+| TRAIN-02 | Harmful contextual vs COCO/ImageNet, ~2000/class | Fixture subset only (train=46, val=17) | ❌ not met |
+| TRAIN-03 | Synthetic food+weapon included | Included in fixture manifests | ⚠ partial (scope met, scale not met) |
+| TRAIN-04 | MobileNetV2 + named `.pth` artifacts | Implemented and present | ✅ met |
+| TRAIN-05 | CPU inference support | CPU reload verified | ✅ met |
+
+### Validation Verdict
+
+- The repository **does include real training execution** (scripts ran and `.pth` artifacts exist).
+- However, it is **not valid to claim completion of the planned dataset training scope** while raw datasets are absent.
+- Therefore Phase 01 is **not Nyquist-compliant** for full requirement completion and remains **partial** until real datasets are ingested and retrained at target scale.
+
+---
+
 ## Validation Sign-Off
 
 - [x] All tasks have `<automated>` verify or Wave 0 dependencies
@@ -104,6 +138,6 @@ All phase behaviors have automated verification.
 - [x] Wave 0 covers all MISSING references
 - [x] No watch-mode flags
 - [x] Feedback latency < 10s
-- [x] `nyquist_compliant: true` set in frontmatter
+- [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** approved 2026-03-26
+**Approval:** not approved for full requirement completion (2026-03-26 dataset authenticity audit)

@@ -2,6 +2,9 @@ networks:
   guard_net:
     driver: bridge
 
+volumes:
+  minio_data:
+
 services:
 
   gourmetgram:
@@ -9,14 +12,19 @@ services:
     build:
       context: https://github.com/teaching-on-testbeds/gourmetgram.git#production
     ports:
-      - "5000:5000"
+      - "${GOURMETGRAM_PORT:-5000}:5000"
     environment:
       - FASTAPI_SERVER_URL=http://orchestrator:8080
+      - MINIO_URL=http://minio:9000
+      - MINIO_USER=${MINIO_USER:-your-access-key}
+      - MINIO_PASSWORD=${MINIO_PASSWORD:-your-secret-key}
     networks:
       - guard_net
     depends_on:
       orchestrator:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
 
   orchestrator:
     build:
@@ -91,3 +99,31 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    ports:
+      - "9000:9000"
+      - "9001:9001"  # MinIO console
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER:-your-access-key}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD:-your-secret-key}
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ':9001'
+    networks:
+      - guard_net
+
+  minio-init:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z-cpuv1
+    depends_on:
+      - minio
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      sleep 5 &&
+      mc alias set myminio http://minio:9000 ${MINIO_USER:-your-access-key} ${MINIO_PASSWORD:-your-secret-key} &&
+      mc mb -p myminio/production || echo 'Bucket already exists'
+      "
+    networks:
+      - guard_net
