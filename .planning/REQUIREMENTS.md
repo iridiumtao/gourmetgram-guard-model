@@ -25,8 +25,8 @@
 ### Pipeline Orchestration
 
 - [ ] **PIPE-01**: Docker Compose defines five services: gourmetgram (Flask+MinIO frontend, from gourmetgram production branch), orchestrator, food-boundary-guard, harmful-content-guard, food11
-- [ ] **PIPE-02**: Orchestration layer routes image through food boundary guard → harmful content guard → Food11, short-circuiting on `"rejected"` decisions
-- [ ] **PIPE-03**: Final response to client includes aggregated guard metadata plus Food11 prediction (or rejection reason if guards reject)
+- [x] **PIPE-02**: Orchestration layer routes image through food boundary guard → harmful content guard → Food11, short-circuiting on `"rejected"` decisions
+- [x] **PIPE-03**: Final response to client includes aggregated guard metadata plus Food11 prediction (or rejection reason if guards reject)
 - [ ] **PIPE-04**: All services communicate via internal Docker network; only orchestration endpoint is exposed externally
 
 ### Test Images
@@ -86,8 +86,8 @@
 | API-05 | Phase 2 | Complete |
 | API-06 | Phase 2 | Complete |
 | PIPE-01 | Phase 3 | Pending |
-| PIPE-02 | Phase 3 | Pending |
-| PIPE-03 | Phase 3 | Pending |
+| PIPE-02 | Phase 3 | Complete |
+| PIPE-03 | Phase 3 | Complete |
 | PIPE-04 | Phase 3 | Pending |
 | TEST-01 | Phase 2 | Complete |
 | TEST-02 | Phase 2 | Complete |

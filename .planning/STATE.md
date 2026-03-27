@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in_progress
-last_updated: "2026-03-27T03:03:00Z"
+status: unknown
+last_updated: "2026-03-27T14:03:36.741Z"
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 11
+  completed_plans: 9
 ---
 
 # Project State
@@ -18,22 +18,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** Guard decisions are transparent and auditable — every request passes through both guards and returns structured metadata, enabling students to observe and reason about the full safeguarded inference pipeline.
-**Current focus:** Phase 02 — guard-services
+**Current focus:** Phase 03 — pipeline-integration
 
 ## Current Status
 
-- **Phase:** 2 of 3 (guard services and test images)
-- **Phase goal:** Implement guard FastAPI services, Dockerfiles, and the four-category test image set
-- **Phase status:** Complete (2/2 plans done)
+- **Phase:** 3 of 3 (pipeline integration and deployment)
+- **Phase goal:** Wire guard services + Food11 into full 5-service stack with Docker Compose, benchmarking, and deployment docs
+- **Phase status:** In progress (1/4 plans done)
 
 ## Active Phase
 
-### Phase 2: Guard Services and Test Images
+### Phase 3: Pipeline Integration and Deployment
 
 Plans:
 
-- [x] Plan 1: food boundary guard FastAPI service
-- [x] Plan 2: harmful content guard FastAPI service and test image set
+- [x] Plan 1: Food11 FastAPI service + orchestrator service
+- [ ] Plan 2: docker-compose.yaml with 5 services
+- [ ] Plan 3: benchmarking notebook
+- [ ] Plan 4: Chameleon deployment documentation
 
 ## Milestone Progress
 
@@ -41,7 +43,7 @@ Plans:
 |-------|--------|
 | 1. Model Training | ✓ Complete |
 | 2. Guard Services and Test Images | ✓ Complete (2/2 plans) |
-| 3. Pipeline Integration and Deployment | ○ Not started |
+| 3. Pipeline Integration and Deployment | In progress (1/4 plans) |
 
 ### Quick Tasks Completed
 
@@ -52,7 +54,7 @@ Plans:
 
 ---
 *Initialized: 2026-03-25*
-*Last activity: 2026-03-27 - Phase 2 Plan 2 complete. Harmful content guard FastAPI service (services/harmful-content-guard/) + test_images/ four-category set.*
+*Last activity: 2026-03-27 - Phase 3 Plan 1 complete. Food11 FastAPI service (services/food11/) + orchestrator service (services/orchestrator/) with sequential guard chain.*
 
 ## Handoff Notes (2026-03-26)
 
@@ -67,6 +69,13 @@ Plans:
 Next command: `/gsd:discuss-phase 2` or `/gsd:plan-phase 2`
 
 Phase 2 goal: FastAPI/uvicorn service for each guard returning professor-approved JSON schema + test image set covering all 4 decision paths.
+
+## Decisions (Phase 3, Plan 1)
+
+- Food11 uses Dropout(0.5) classifier head matching food11.pth training arch (guard services use Dropout(0.2))
+- Orchestrator always returns HTTP 200; final_decision field carries approved/rejected/error semantics
+- Guard fields in orchestrator response are flat {decision, reason, confidence} per D-03; unreached stages return null per D-04
+- Orchestrator error handling catches all downstream exceptions and returns {final_decision: "error"} keeping gourmetgram from seeing 500s
 
 ## Decisions (Phase 2, Plan 2)
 
