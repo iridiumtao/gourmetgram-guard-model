@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-27T14:03:36.741Z"
+last_updated: "2026-03-27T14:07:50.838Z"
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 11
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 - **Phase:** 3 of 3 (pipeline integration and deployment)
 - **Phase goal:** Wire guard services + Food11 into full 5-service stack with Docker Compose, benchmarking, and deployment docs
-- **Phase status:** In progress (1/4 plans done)
+- **Phase status:** In progress (3/4 plans done)
 
 ## Active Phase
 
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 Plans:
 
 - [x] Plan 1: Food11 FastAPI service + orchestrator service
-- [ ] Plan 2: docker-compose.yaml with 5 services
-- [ ] Plan 3: benchmarking notebook
+- [x] Plan 2: docker-compose.yaml with 5 services
+- [x] Plan 3: benchmarking notebook
 - [ ] Plan 4: Chameleon deployment documentation
 
 ## Milestone Progress
@@ -43,7 +43,7 @@ Plans:
 |-------|--------|
 | 1. Model Training | ✓ Complete |
 | 2. Guard Services and Test Images | ✓ Complete (2/2 plans) |
-| 3. Pipeline Integration and Deployment | In progress (1/4 plans) |
+| 3. Pipeline Integration and Deployment | In progress (3/4 plans) |
 
 ### Quick Tasks Completed
 
@@ -54,7 +54,7 @@ Plans:
 
 ---
 *Initialized: 2026-03-25*
-*Last activity: 2026-03-27 - Phase 3 Plan 1 complete. Food11 FastAPI service (services/food11/) + orchestrator service (services/orchestrator/) with sequential guard chain.*
+*Last activity: 2026-03-27 - Phase 3 Plan 3 complete. Benchmarking notebook (workspace/benchmark.ipynb) comparing Food11 direct vs guarded pipeline latency/throughput.*
 
 ## Handoff Notes (2026-03-26)
 
@@ -69,6 +69,19 @@ Plans:
 Next command: `/gsd:discuss-phase 2` or `/gsd:plan-phase 2`
 
 Phase 2 goal: FastAPI/uvicorn service for each guard returning professor-approved JSON schema + test image set covering all 4 decision paths.
+
+## Decisions (Phase 3, Plan 2)
+
+- Python-based healthchecks in compose.yaml (urllib.request) — avoids adding curl to python:3.11-slim images
+- Guard ports 8001/8002 internal-only (no ports: key in compose.yaml); food11 port 8000 published to host for Trovi benchmark access per D-21
+- start_period: 30s for ML services (CPU model load), 5s for orchestrator (stateless routing, no model)
+- gourmetgram builds from GitHub production branch directly; Chameleon VM internet requirement documented in DEPLOY.md troubleshooting
+
+## Decisions (Phase 3, Plan 3)
+
+- Benchmark notebook runs from Trovi JupyterHub (external to Docker Compose stack); URLs configurable via FOOD11_URL/ORCHESTRATOR_URL env vars defaulting to localhost (per D-21)
+- Warmup request excluded from benchmark timing to avoid cold-start inflation
+- safe_food test images used as benchmark payload so full pipeline is exercised on both paths (per D-20)
 
 ## Decisions (Phase 3, Plan 1)
 

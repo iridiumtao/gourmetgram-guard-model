@@ -10,7 +10,7 @@
 
 - [x] **Phase 1: Model Training** - Train both guard classifiers and produce deployment-ready `.pth` weights
 - [x] **Phase 2: Guard Services and Test Images** - Implement guard FastAPI services, Dockerfiles, and the four-category test image set (completed 2026-03-27)
-- [ ] **Phase 3: Pipeline Integration and Deployment** - Wire the five-service Docker Compose stack and validate end-to-end on Chameleon
+- [x] **Phase 3: Pipeline Integration and Deployment** - Wire the five-service Docker Compose stack and validate end-to-end on Chameleon (completed 2026-03-27)
 
 ---
 
@@ -56,8 +56,8 @@
 
 Plans:
 - [x] 03-01-PLAN.md — Food11 FastAPI service and orchestrator service (wave 1)
-- [ ] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
-- [ ] 03-03-PLAN.md — Benchmarking notebook (wave 2)
+- [x] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
+- [x] 03-03-PLAN.md — Benchmarking notebook (wave 2)
 
 ---
 
@@ -111,7 +111,7 @@ Plans:
 
 **Plans:**
 
-1/3 plans executed
+3/3 plans complete
    - Update existing `app.py` (food11): convert to FastAPI, update Dockerfile to `python:3.11-slim` + uvicorn CMD, add `GET /health` endpoint (returns 200 after model load, 503 during startup)
    - Implement orchestrator FastAPI service (no ML model): `POST /predict` reads uploaded image bytes in-memory, calls food boundary guard -> harmful content guard -> Food11 sequentially via `requests.post(..., json={"image": base64_image})` — no file seek needed since payload is a string; short-circuits on `decision: "rejected"` at each stage
    - Orchestrator always returns HTTP 200 regardless of guard outcome; `final_decision` field in response body carries the outcome; aggregated response includes `food_boundary_guard`, `harmful_content_guard`, and `food11` fields (null for stages not reached)
@@ -141,9 +141,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Food11 FastAPI service and orchestrator service (wave 1)
-- [ ] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
-- [ ] 03-03-PLAN.md — Benchmarking notebook (wave 2)
+- [x] 03-01-PLAN.md — Food11 FastAPI service and orchestrator service (wave 1)
+- [x] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
+- [x] 03-03-PLAN.md — Benchmarking notebook (wave 2)
 
 ---
 
@@ -153,7 +153,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Model Training | 3/3 | Complete | 2026-03-26 |
 | 2. Guard Services and Test Images | 2/2 | Complete   | 2026-03-27 |
-| 3. Pipeline Integration and Deployment | 1/3 | In Progress|  |
+| 3. Pipeline Integration and Deployment | 3/3 | Complete   | 2026-03-27 |
 
 ---
 
@@ -183,7 +183,7 @@ Plans:
 | DEPLOY-01 | Phase 3 | Pending |
 | DEPLOY-02 | Phase 3 | Pending |
 | DEPLOY-03 | Phase 3 | Pending |
-| BENCH-01 | Phase 3 | Pending |
+| BENCH-01 | Phase 3 | Complete (03-03) |
 | DEPLOY-04 | Phase 3 | Pending |
 
 v1 requirements mapped: 24/24 — no orphans

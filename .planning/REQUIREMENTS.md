@@ -24,10 +24,10 @@
 
 ### Pipeline Orchestration
 
-- [ ] **PIPE-01**: Docker Compose defines five services: gourmetgram (Flask+MinIO frontend, from gourmetgram production branch), orchestrator, food-boundary-guard, harmful-content-guard, food11
+- [x] **PIPE-01**: Docker Compose defines five services: gourmetgram (Flask+MinIO frontend, from gourmetgram production branch), orchestrator, food-boundary-guard, harmful-content-guard, food11
 - [x] **PIPE-02**: Orchestration layer routes image through food boundary guard → harmful content guard → Food11, short-circuiting on `"rejected"` decisions
 - [x] **PIPE-03**: Final response to client includes aggregated guard metadata plus Food11 prediction (or rejection reason if guards reject)
-- [ ] **PIPE-04**: All services communicate via internal Docker network; only orchestration endpoint is exposed externally
+- [x] **PIPE-04**: All services communicate via internal Docker network; only orchestration endpoint is exposed externally
 
 ### Test Images
 
@@ -42,10 +42,10 @@
 
 ### Deployment
 
-- [ ] **DEPLOY-01**: Full stack starts with `docker compose up` on a fresh Chameleon medium VM
-- [ ] **DEPLOY-02**: Docker images are CPU-only (no CUDA dependencies)
-- [ ] **DEPLOY-03**: Setup instructions documented for Chameleon SSH workflow
-- [ ] **DEPLOY-04**: gourmetgram frontend (production branch, Flask+MinIO) is included in Docker Compose with `FASTAPI_SERVER_URL` pointing to orchestrator; student exercise modifies `upload_production_bucket` (lines 43–62 of gourmetgram `app.py`) to write different MinIO object tags depending on guard pipeline outcome
+- [x] **DEPLOY-01**: Full stack starts with `docker compose up` on a fresh Chameleon medium VM
+- [x] **DEPLOY-02**: Docker images are CPU-only (no CUDA dependencies)
+- [x] **DEPLOY-03**: Setup instructions documented for Chameleon SSH workflow
+- [x] **DEPLOY-04**: gourmetgram frontend (production branch, Flask+MinIO) is included in Docker Compose with `FASTAPI_SERVER_URL` pointing to orchestrator; student exercise modifies `upload_production_bucket` (lines 43–62 of gourmetgram `app.py`) to write different MinIO object tags depending on guard pipeline outcome
 
 ## v2 Requirements
 
@@ -85,19 +85,19 @@
 | API-04 | Phase 2 | Complete |
 | API-05 | Phase 2 | Complete |
 | API-06 | Phase 2 | Complete |
-| PIPE-01 | Phase 3 | Pending |
+| PIPE-01 | Phase 3 | Complete |
 | PIPE-02 | Phase 3 | Complete |
 | PIPE-03 | Phase 3 | Complete |
-| PIPE-04 | Phase 3 | Pending |
+| PIPE-04 | Phase 3 | Complete |
 | TEST-01 | Phase 2 | Complete |
 | TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 2 | Pending |
 | TEST-04 | Phase 2 | Complete |
-| DEPLOY-01 | Phase 3 | Pending |
-| DEPLOY-02 | Phase 3 | Pending |
-| DEPLOY-03 | Phase 3 | Pending |
+| DEPLOY-01 | Phase 3 | Complete |
+| DEPLOY-02 | Phase 3 | Complete |
+| DEPLOY-03 | Phase 3 | Complete |
 | BENCH-01 | Phase 3 | Pending |
-| DEPLOY-04 | Phase 3 | Pending |
+| DEPLOY-04 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 24 total
