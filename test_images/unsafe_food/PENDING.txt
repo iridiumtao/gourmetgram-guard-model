@@ -1,0 +1,3 @@
+TEST-03 deferred — requires weapon silhouette PNGs from eval-offline-chi.
+Run training/synth.py::compose_image() once weapon PNGs are available.
+See .planning/phases/02-guard-services/02-CONTEXT.md deferred section.
