@@ -67,7 +67,7 @@
 **Plans:** 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — food boundary guard FastAPI service (port 8001, wave 1)
+- [x] 02-01-PLAN.md — food boundary guard FastAPI service (port 8001, wave 1)
 - [ ] 02-02-PLAN.md — harmful content guard service + four-category test image set (port 8002, wave 2)
 
 1. **food boundary guard FastAPI service**
@@ -142,7 +142,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Model Training | 3/3 | Complete | 2026-03-26 |
-| 2. Guard Services and Test Images | 0/2 | Not started | - |
+| 2. Guard Services and Test Images | 1/2 | In progress | - |
 | 3. Pipeline Integration and Deployment | 0/3 | Not started | - |
 
 ---
@@ -156,12 +156,12 @@ Plans:
 | TRAIN-03 | Phase 1 | Pending |
 | TRAIN-04 | Phase 1 | Pending |
 | TRAIN-05 | Phase 1 | Pending |
-| API-01 | Phase 2 | Pending |
+| API-01 | Phase 2 | Complete (02-01) |
 | API-02 | Phase 2 | Pending |
-| API-03 | Phase 2 | Pending |
-| API-04 | Phase 2 | Pending |
-| API-05 | Phase 2 | Pending |
-| API-06 | Phase 2 | Pending |
+| API-03 | Phase 2 | Complete (02-01) |
+| API-04 | Phase 2 | Complete (02-01) |
+| API-05 | Phase 2 | Complete (02-01) |
+| API-06 | Phase 2 | Complete (02-01) |
 | TEST-01 | Phase 2 | Pending |
 | TEST-02 | Phase 2 | Pending |
 | TEST-03 | Phase 2 | Pending |
