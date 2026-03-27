@@ -52,7 +52,12 @@
 3. harmful content guard validation recall on the harmful class is >= 0.90 at the chosen threshold (measured on the held-out split, not the training set)
 4. Both models run `model.forward()` on a CPU torch device without importing or requiring CUDA — confirmed by running inference inside a container with no GPU
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Food11 FastAPI service and orchestrator service (wave 1)
+- [ ] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
+- [ ] 03-03-PLAN.md — Benchmarking notebook (wave 2)
 
 ---
 
@@ -133,7 +138,12 @@ Plans:
 5. Direct requests to `http://<VM_IP>:8001/predict` and `http://<VM_IP>:8000/predict` time out or are refused — guard and food11 ports are not accessible from outside the Docker network, confirming only gourmetgram/orchestrator are entry points
 6. Running `benchmark.ipynb` produces median/p95/p99/throughput numbers for both the direct food11 endpoint and the full guarded path — confirming the benchmarking notebook executes end-to-end without error
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Food11 FastAPI service and orchestrator service (wave 1)
+- [ ] 03-02-PLAN.md — Docker Compose stack and Chameleon deployment docs (wave 2)
+- [ ] 03-03-PLAN.md — Benchmarking notebook (wave 2)
 
 ---
 
