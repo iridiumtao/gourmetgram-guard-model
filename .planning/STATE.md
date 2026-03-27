@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-last_updated: "2026-03-27T02:57:50Z"
+last_updated: "2026-03-27T03:03:00Z"
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 - **Phase:** 2 of 3 (guard services and test images)
 - **Phase goal:** Implement guard FastAPI services, Dockerfiles, and the four-category test image set
-- **Phase status:** In progress (1 of 2 plans complete)
+- **Phase status:** Complete (2/2 plans done)
 
 ## Active Phase
 
@@ -33,14 +33,14 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 Plans:
 
 - [x] Plan 1: food boundary guard FastAPI service
-- [ ] Plan 2: harmful content guard FastAPI service and test image set
+- [x] Plan 2: harmful content guard FastAPI service and test image set
 
 ## Milestone Progress
 
 | Phase | Status |
 |-------|--------|
 | 1. Model Training | ✓ Complete |
-| 2. Guard Services and Test Images | ◑ In progress (1/2 plans) |
+| 2. Guard Services and Test Images | ✓ Complete (2/2 plans) |
 | 3. Pipeline Integration and Deployment | ○ Not started |
 
 ### Quick Tasks Completed
@@ -52,7 +52,7 @@ Plans:
 
 ---
 *Initialized: 2026-03-25*
-*Last activity: 2026-03-27 - Phase 2 Plan 1 complete. Food boundary guard FastAPI service implemented (services/food-boundary-guard/).*
+*Last activity: 2026-03-27 - Phase 2 Plan 2 complete. Harmful content guard FastAPI service (services/harmful-content-guard/) + test_images/ four-category set.*
 
 ## Handoff Notes (2026-03-26)
 
@@ -67,6 +67,17 @@ Plans:
 Next command: `/gsd:discuss-phase 2` or `/gsd:plan-phase 2`
 
 Phase 2 goal: FastAPI/uvicorn service for each guard returning professor-approved JSON schema + test image set covering all 4 decision paths.
+
+## Decisions (Phase 2, Plan 2)
+
+- Harmful content guard decision logic inverted from food boundary guard: high sigmoid >= 0.70 = rejected/harmful-content, low = accepted/safe
+- TEST-03 (unsafe_food composites) deferred — transparent weapon PNGs not available from eval-offline-chi; unsafe_food directory scaffolded with PENDING.txt
+- unsafe_non_food sourced from Open Images V7 Knife images (same training data source); correctly triggers rejected/non-food at food boundary guard stage
+
+## Known Debt (Phase 2)
+
+- TEST-03 deferred: unsafe_food composites require weapon silhouette PNGs from eval-offline-chi. Run `training/synth.py::compose_image()` once available.
+- Docker build not verified locally (daemon not running on dev machine); verify before Phase 3 deployment.
 
 ### Known Debt from Phase 1
 

@@ -9,7 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Model Training** - Train both guard classifiers and produce deployment-ready `.pth` weights
-- [ ] **Phase 2: Guard Services and Test Images** - Implement guard FastAPI services, Dockerfiles, and the four-category test image set
+- [x] **Phase 2: Guard Services and Test Images** - Implement guard FastAPI services, Dockerfiles, and the four-category test image set (completed 2026-03-27)
 - [ ] **Phase 3: Pipeline Integration and Deployment** - Wire the five-service Docker Compose stack and validate end-to-end on Chameleon
 
 ---
@@ -64,7 +64,7 @@
 
 **Requirements:** API-01, API-02, API-03, API-04, API-05, API-06, TEST-01, TEST-02, TEST-03, TEST-04
 
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 02-01-PLAN.md — food boundary guard FastAPI service (port 8001, wave 1)
@@ -142,7 +142,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Model Training | 3/3 | Complete | 2026-03-26 |
-| 2. Guard Services and Test Images | 1/2 | In progress | - |
+| 2. Guard Services and Test Images | 2/2 | Complete   | 2026-03-27 |
 | 3. Pipeline Integration and Deployment | 0/3 | Not started | - |
 
 ---
