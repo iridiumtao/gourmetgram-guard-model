@@ -1,0 +1,93 @@
+networks:
+  guard_net:
+    driver: bridge
+
+services:
+
+  gourmetgram:
+    image: teaching-on-testbeds/gourmetgram:production
+    build:
+      context: https://github.com/teaching-on-testbeds/gourmetgram.git#production
+    ports:
+      - "5000:5000"
+    environment:
+      - FASTAPI_SERVER_URL=http://orchestrator:8080
+    networks:
+      - guard_net
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - FOOD_BOUNDARY_GUARD_URL=http://food-boundary-guard:8001
+      - HARMFUL_CONTENT_GUARD_URL=http://harmful-content-guard:8002
+      - FOOD11_URL=http://food11:8000
+    networks:
+      - guard_net
+    healthcheck:
+      # python-based check avoids adding curl to slim image
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      food-boundary-guard:
+        condition: service_healthy
+      harmful-content-guard:
+        condition: service_healthy
+      food11:
+        condition: service_healthy
+
+  food-boundary-guard:
+    build:
+      context: .
+      dockerfile: services/food-boundary-guard/Dockerfile
+    # No ports: — internal only per D-13
+    networks:
+      - guard_net
+    healthcheck:
+      # start_period: 30s — model loading on CPU takes time
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  harmful-content-guard:
+    build:
+      context: .
+      dockerfile: services/harmful-content-guard/Dockerfile
+    # No ports: — internal only per D-13
+    networks:
+      - guard_net
+    healthcheck:
+      # start_period: 30s — model loading on CPU takes time
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  food11:
+    build:
+      context: .
+      dockerfile: services/food11/Dockerfile
+    ports:
+      # Published to host: Trovi benchmark notebook hits <VM_IP>:8000 directly per D-21
+      - "8000:8000"
+    networks:
+      - guard_net
+    healthcheck:
+      # start_period: 30s — model loading on CPU takes time
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
